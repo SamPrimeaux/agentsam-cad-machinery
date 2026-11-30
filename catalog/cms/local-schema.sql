@@ -28,8 +28,10 @@ CREATE TABLE IF NOT EXISTS cms_globals (
   created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (site_id, global_key));
 CREATE TABLE IF NOT EXISTS cms_navigation_menus (
-  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))), project_id TEXT NOT NULL, project_slug TEXT,
-  menu_name TEXT NOT NULL, menu_type TEXT DEFAULT 'site', menu_items TEXT NOT NULL, is_active INTEGER DEFAULT 1,
-  r2_bucket TEXT, r2_key TEXT, r2_url TEXT, s3_endpoint TEXT,
-  created_at TEXT DEFAULT (datetime('now')), updated_at TEXT DEFAULT (datetime('now')),
-  site_id TEXT NOT NULL, UNIQUE(project_id, menu_name));
+  id TEXT PRIMARY KEY DEFAULT ('cmsnav_' || lower(hex(randomblob(8)))), account_id TEXT NOT NULL, site_id TEXT NOT NULL,
+  handle TEXT NOT NULL, title TEXT NOT NULL,
+  items_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(items_json) AND json_type(items_json) = 'array'),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','archived')),
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (site_id, handle));
