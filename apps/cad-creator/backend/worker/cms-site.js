@@ -49,11 +49,11 @@ async function loadChrome(env, siteId, path) {
     env.DB.prepare(
       "SELECT global_key, content_object_key FROM cms_globals WHERE site_id = ? AND global_key IN ('header','footer') AND status = 'published'"
     ).bind(siteId).all(),
-    env.DB.prepare('SELECT menu_name, menu_items FROM cms_navigation_menus WHERE site_id = ? AND is_active = 1')
+    env.DB.prepare("SELECT handle, items_json FROM cms_navigation_menus WHERE site_id = ? AND status = 'active'")
       .bind(siteId).all(),
   ]);
   const menuHtml = {};
-  for (const row of menus.results || []) menuHtml[row.menu_name] = renderMenu(safeJson(row.menu_items, []), path);
+  for (const row of menus.results || []) menuHtml[row.handle] = renderMenu(safeJson(row.items_json, []), path);
   const fill = (html) => html.replace(/\{\{menu:([a-z0-9_-]+)\}\}/gi, (_, name) => menuHtml[name] || '');
   const keys = Object.fromEntries((globals.results || []).map((g) => [g.global_key, g.content_object_key]));
   const [header, footer] = await Promise.all([readText(env, keys.header), readText(env, keys.footer)]);

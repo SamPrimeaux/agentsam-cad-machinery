@@ -73,9 +73,9 @@ for (const page of manifest.pages) {
       content_object_key = excluded.content_object_key, published_at = excluded.published_at, updated_at = unixepoch();`);
 }
 for (const [name, items] of Object.entries(manifest.menus)) {
-  sql.push(`INSERT INTO cms_navigation_menus (project_id, project_slug, menu_name, menu_items, site_id)
-    SELECT slug, slug, ${q(name)}, ${q(JSON.stringify(items))}, id FROM cms_sites WHERE primary_domain = ${q(domain)}
-    ON CONFLICT (project_id, menu_name) DO UPDATE SET menu_items = excluded.menu_items, updated_at = datetime('now');`);
+  sql.push(`INSERT INTO cms_navigation_menus (account_id, site_id, handle, title, items_json, status)
+    SELECT account_id, id, ${q(name)}, ${q(name.charAt(0).toUpperCase() + name.slice(1))}, ${q(JSON.stringify(items))}, 'active' FROM cms_sites WHERE primary_domain = ${q(domain)}
+    ON CONFLICT (site_id, handle) DO UPDATE SET items_json = excluded.items_json, status = 'active', updated_at = datetime('now');`);
 }
 const registryFile = path.join(dir, 'registry.json');
 if (fs.existsSync(registryFile)) {
